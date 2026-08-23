@@ -30,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import fitz  # PyMuPDF
 import chromadb
-from chromadb.utils.embedding_functions import SentenceTransformerEmbeddingFunction
+from chromadb.utils.embedding_functions import DefaultEmbeddingFunction
 
 # ---------------------------------------------------------------------------
 # Logging
@@ -182,9 +182,7 @@ def get_chroma_collection():
     if _chroma_collection is not None:
         return _chroma_collection
         
-    embedding_fn = SentenceTransformerEmbeddingFunction(
-        model_name=EMBEDDING_MODEL
-    )
+    embedding_fn = DefaultEmbeddingFunction()
     
     if _chroma_client is None:
         _chroma_client = chromadb.EphemeralClient()
