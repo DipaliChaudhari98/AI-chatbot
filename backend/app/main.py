@@ -52,10 +52,24 @@ def write_audit(user: UserContext, entry: dict) -> None:
 # ---------------------------------------------------------------------------
 # FastAPI app
 # ---------------------------------------------------------------------------
+from contextlib import asynccontextmanager
+from app.ingestion.pdf_ingestion import ingest_all_pdfs
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    log.info("Starting up: Ingesting PDFs into Ephemeral ChromaDB...")
+    try:
+        ingest_all_pdfs()
+    except Exception as e:
+        log.error("Failed to ingest PDFs on startup: %s", e)
+    yield
+    log.info("Shutting down...")
+
 app = FastAPI(
     title="ParcelPilot AI Backend",
     version="1.0.0",
     description="AI support agent for ParcelPilot — powered by OpenAI, Supabase, and ChromaDB.",
+    lifespan=lifespan,
 )
 
 app.add_middleware(

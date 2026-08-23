@@ -326,7 +326,7 @@ export default function ChatBot() {
   const messagesEndRef = useRef(null);
 
   const backendUrl =
-    process.env.NEXT_PUBLIC_BACKEND_URL || "http://127.0.0.1:8000";
+    process.env.NEXT_PUBLIC_API_URL || "/api";
 
   const isInternalSupport = role === "internal_support";
 

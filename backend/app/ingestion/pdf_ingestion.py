@@ -169,22 +169,33 @@ def chunk_text(text: str, chunk_size: int = 900, overlap: int = 150) -> List[str
 # ChromaDB setup — local sentence-transformers embeddings
 # ---------------------------------------------------------------------------
 
+_chroma_client = None
+_chroma_collection = None
+
 def get_chroma_collection():
     """
-    Return a persistent ChromaDB collection using local sentence-transformers.
-    No API key required.
+    Return an ephemeral ChromaDB collection using local sentence-transformers.
+    Creates it if it doesn't exist.
     """
+    global _chroma_client, _chroma_collection
+    
+    if _chroma_collection is not None:
+        return _chroma_collection
+        
     embedding_fn = SentenceTransformerEmbeddingFunction(
         model_name=EMBEDDING_MODEL
     )
-    CHROMA_PATH.mkdir(parents=True, exist_ok=True)
-    client = chromadb.PersistentClient(path=str(CHROMA_PATH))
-    collection = client.get_or_create_collection(
+    
+    if _chroma_client is None:
+        _chroma_client = chromadb.EphemeralClient()
+        
+    _chroma_collection = _chroma_client.get_or_create_collection(
         name=COLLECTION_NAME,
         embedding_function=embedding_fn,
         metadata={"hnsw:space": "cosine"},
     )
-    return collection
+    return _chroma_collection
+
 
 
 # ---------------------------------------------------------------------------
